@@ -1,0 +1,12 @@
+# weights and data (downloadable via scripts)
+weights/*.pth
+data/dataset/
+data/_raw/
+data/*.zip
+# python
+__pycache__/
+*.pyc
+.venv/
+# intermediate
+outputs/sam_masks_v1/
+outputs/classical/*/eval_metrics.json.tmp

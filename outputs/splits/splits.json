@@ -1,0 +1,432 @@
+{
+  "dev": [
+    "not_damaged_1",
+    "not_damaged_10",
+    "not_damaged_100",
+    "not_damaged_101",
+    "not_damaged_102",
+    "not_damaged_103",
+    "not_damaged_104",
+    "not_damaged_105",
+    "not_damaged_106",
+    "not_damaged_107",
+    "not_damaged_108",
+    "not_damaged_109",
+    "not_damaged_11",
+    "not_damaged_110",
+    "not_damaged_112",
+    "not_damaged_115",
+    "not_damaged_116",
+    "not_damaged_117",
+    "not_damaged_12",
+    "not_damaged_120",
+    "not_damaged_121",
+    "not_damaged_122",
+    "not_damaged_123",
+    "not_damaged_125",
+    "not_damaged_126",
+    "not_damaged_127",
+    "not_damaged_13",
+    "not_damaged_130",
+    "not_damaged_132",
+    "not_damaged_133",
+    "not_damaged_134",
+    "not_damaged_136",
+    "not_damaged_139",
+    "not_damaged_14",
+    "not_damaged_140",
+    "not_damaged_141",
+    "not_damaged_142",
+    "not_damaged_143",
+    "not_damaged_144",
+    "not_damaged_148",
+    "not_damaged_15",
+    "not_damaged_151",
+    "not_damaged_152",
+    "not_damaged_155",
+    "not_damaged_156",
+    "not_damaged_158",
+    "not_damaged_159",
+    "not_damaged_16",
+    "not_damaged_161",
+    "not_damaged_163",
+    "not_damaged_17",
+    "not_damaged_18",
+    "not_damaged_19",
+    "not_damaged_2",
+    "not_damaged_20",
+    "not_damaged_21",
+    "not_damaged_22",
+    "not_damaged_24",
+    "not_damaged_25",
+    "not_damaged_27",
+    "not_damaged_28",
+    "not_damaged_29",
+    "not_damaged_3",
+    "not_damaged_30",
+    "not_damaged_31",
+    "not_damaged_32",
+    "not_damaged_33",
+    "not_damaged_34",
+    "not_damaged_35",
+    "not_damaged_36",
+    "not_damaged_37",
+    "not_damaged_39",
+    "not_damaged_4",
+    "not_damaged_40",
+    "not_damaged_41",
+    "not_damaged_42",
+    "not_damaged_43",
+    "not_damaged_44",
+    "not_damaged_45",
+    "not_damaged_49",
+    "not_damaged_5",
+    "not_damaged_50",
+    "not_damaged_52",
+    "not_damaged_55",
+    "not_damaged_6",
+    "not_damaged_62",
+    "not_damaged_78",
+    "not_damaged_95"
+  ],
+  "eval": [
+    "not_damaged_111",
+    "not_damaged_113",
+    "not_damaged_114",
+    "not_damaged_118",
+    "not_damaged_119",
+    "not_damaged_124",
+    "not_damaged_128",
+    "not_damaged_129",
+    "not_damaged_131",
+    "not_damaged_135",
+    "not_damaged_138",
+    "not_damaged_145",
+    "not_damaged_146",
+    "not_damaged_147",
+    "not_damaged_149",
+    "not_damaged_150",
+    "not_damaged_153",
+    "not_damaged_154",
+    "not_damaged_157",
+    "not_damaged_160",
+    "not_damaged_162",
+    "not_damaged_164"
+  ],
+  "groups": {
+    "31": [
+      "not_damaged_100"
+    ],
+    "36": [
+      "not_damaged_101"
+    ],
+    "46": [
+      "not_damaged_102",
+      "not_damaged_110",
+      "not_damaged_139",
+      "not_damaged_151",
+      "not_damaged_152"
+    ],
+    "48": [
+      "not_damaged_103"
+    ],
+    "63": [
+      "not_damaged_104"
+    ],
+    "29": [
+      "not_damaged_105",
+      "not_damaged_121",
+      "not_damaged_133",
+      "not_damaged_136"
+    ],
+    "53": [
+      "not_damaged_106"
+    ],
+    "44": [
+      "not_damaged_107",
+      "not_damaged_122",
+      "not_damaged_126",
+      "not_damaged_159"
+    ],
+    "12": [
+      "not_damaged_108"
+    ],
+    "39": [
+      "not_damaged_109",
+      "not_damaged_123"
+    ],
+    "9": [
+      "not_damaged_10",
+      "not_damaged_11",
+      "not_damaged_12"
+    ],
+    "61": [
+      "not_damaged_111"
+    ],
+    "40": [
+      "not_damaged_112"
+    ],
+    "47": [
+      "not_damaged_113",
+      "not_damaged_114",
+      "not_damaged_118",
+      "not_damaged_119",
+      "not_damaged_124",
+      "not_damaged_128",
+      "not_damaged_129",
+      "not_damaged_131",
+      "not_damaged_135",
+      "not_damaged_138",
+      "not_damaged_145",
+      "not_damaged_146",
+      "not_damaged_147",
+      "not_damaged_149",
+      "not_damaged_150",
+      "not_damaged_153",
+      "not_damaged_154",
+      "not_damaged_162",
+      "not_damaged_164"
+    ],
+    "33": [
+      "not_damaged_115",
+      "not_damaged_132",
+      "not_damaged_140",
+      "not_damaged_144"
+    ],
+    "21": [
+      "not_damaged_116",
+      "not_damaged_42"
+    ],
+    "22": [
+      "not_damaged_117"
+    ],
+    "19": [
+      "not_damaged_120",
+      "not_damaged_130",
+      "not_damaged_141"
+    ],
+    "41": [
+      "not_damaged_125"
+    ],
+    "13": [
+      "not_damaged_127"
+    ],
+    "35": [
+      "not_damaged_134"
+    ],
+    "10": [
+      "not_damaged_13"
+    ],
+    "30": [
+      "not_damaged_142"
+    ],
+    "55": [
+      "not_damaged_143"
+    ],
+    "34": [
+      "not_damaged_148"
+    ],
+    "37": [
+      "not_damaged_14",
+      "not_damaged_50"
+    ],
+    "45": [
+      "not_damaged_155",
+      "not_damaged_158"
+    ],
+    "38": [
+      "not_damaged_156",
+      "not_damaged_163"
+    ],
+    "14": [
+      "not_damaged_157"
+    ],
+    "60": [
+      "not_damaged_15"
+    ],
+    "16": [
+      "not_damaged_160"
+    ],
+    "15": [
+      "not_damaged_161"
+    ],
+    "28": [
+      "not_damaged_16"
+    ],
+    "23": [
+      "not_damaged_17"
+    ],
+    "24": [
+      "not_damaged_18"
+    ],
+    "58": [
+      "not_damaged_19"
+    ],
+    "17": [
+      "not_damaged_1",
+      "not_damaged_25"
+    ],
+    "18": [
+      "not_damaged_20",
+      "not_damaged_24"
+    ],
+    "1": [
+      "not_damaged_21",
+      "not_damaged_34"
+    ],
+    "3": [
+      "not_damaged_22"
+    ],
+    "43": [
+      "not_damaged_27",
+      "not_damaged_36",
+      "not_damaged_78"
+    ],
+    "50": [
+      "not_damaged_28"
+    ],
+    "32": [
+      "not_damaged_29"
+    ],
+    "57": [
+      "not_damaged_2"
+    ],
+    "62": [
+      "not_damaged_30"
+    ],
+    "51": [
+      "not_damaged_31"
+    ],
+    "56": [
+      "not_damaged_32"
+    ],
+    "54": [
+      "not_damaged_33"
+    ],
+    "4": [
+      "not_damaged_35"
+    ],
+    "6": [
+      "not_damaged_37"
+    ],
+    "5": [
+      "not_damaged_39"
+    ],
+    "42": [
+      "not_damaged_3",
+      "not_damaged_4"
+    ],
+    "2": [
+      "not_damaged_40"
+    ],
+    "49": [
+      "not_damaged_41"
+    ],
+    "25": [
+      "not_damaged_43"
+    ],
+    "59": [
+      "not_damaged_44"
+    ],
+    "52": [
+      "not_damaged_45"
+    ],
+    "11": [
+      "not_damaged_49"
+    ],
+    "26": [
+      "not_damaged_52"
+    ],
+    "7": [
+      "not_damaged_55"
+    ],
+    "20": [
+      "not_damaged_5",
+      "not_damaged_6"
+    ],
+    "27": [
+      "not_damaged_62"
+    ],
+    "8": [
+      "not_damaged_95"
+    ]
+  },
+  "stats": {
+    "n_images": 110,
+    "n_groups": 63,
+    "n_dev": 88,
+    "n_eval": 22,
+    "cluster_threshold": 0.3,
+    "linkage": "single",
+    "near_duplicate_threshold": 0.3,
+    "mean_within_group_dist": 0.3928764760494232,
+    "mean_between_group_dist": 0.552591860294342,
+    "naive_random_split_leak_rate": 0.5097727272727273,
+    "grouped_split_leak_rate": 0.0,
+    "group_sizes": {
+      "31": 1,
+      "36": 1,
+      "46": 5,
+      "48": 1,
+      "63": 1,
+      "29": 4,
+      "53": 1,
+      "44": 4,
+      "12": 1,
+      "39": 2,
+      "9": 3,
+      "61": 1,
+      "40": 1,
+      "47": 19,
+      "33": 4,
+      "21": 2,
+      "22": 1,
+      "19": 3,
+      "41": 1,
+      "13": 1,
+      "35": 1,
+      "10": 1,
+      "30": 1,
+      "55": 1,
+      "34": 1,
+      "37": 2,
+      "45": 2,
+      "38": 2,
+      "14": 1,
+      "60": 1,
+      "16": 1,
+      "15": 1,
+      "28": 1,
+      "23": 1,
+      "24": 1,
+      "58": 1,
+      "17": 2,
+      "18": 2,
+      "1": 2,
+      "3": 1,
+      "43": 3,
+      "50": 1,
+      "32": 1,
+      "57": 1,
+      "62": 1,
+      "51": 1,
+      "56": 1,
+      "54": 1,
+      "4": 1,
+      "6": 1,
+      "5": 1,
+      "42": 2,
+      "2": 1,
+      "49": 1,
+      "25": 1,
+      "59": 1,
+      "52": 1,
+      "11": 1,
+      "26": 1,
+      "7": 1,
+      "20": 2,
+      "27": 1,
+      "8": 1
+    }
+  }
+}
