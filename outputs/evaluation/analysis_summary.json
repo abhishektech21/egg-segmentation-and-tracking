@@ -1,0 +1,317 @@
+{
+  "dev": {
+    "n": 88,
+    "error_types": {
+      "under_segmentation": 43,
+      "ok": 12,
+      "wrong_region / missed_egg": 9,
+      "missed_egg": 9,
+      "false_positive": 7,
+      "over_segmentation": 3,
+      "boundary_error": 2,
+      "extra_false_positive": 2,
+      "missed_egg(s)": 1
+    },
+    "zero_pred": [
+      "not_damaged_104",
+      "not_damaged_109",
+      "not_damaged_116",
+      "not_damaged_123",
+      "not_damaged_125",
+      "not_damaged_139",
+      "not_damaged_143",
+      "not_damaged_24",
+      "not_damaged_32",
+      "not_damaged_36",
+      "not_damaged_4",
+      "not_damaged_6",
+      "not_damaged_78"
+    ],
+    "worst10": [
+      {
+        "id": "not_damaged_102",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.1836
+      },
+      {
+        "id": "not_damaged_104",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "missed_egg (empty prediction)",
+        "gt_area": 0.0771
+      },
+      {
+        "id": "not_damaged_106",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.1136
+      },
+      {
+        "id": "not_damaged_109",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "missed_egg (empty prediction)",
+        "gt_area": 0.1043
+      },
+      {
+        "id": "not_damaged_112",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.0995
+      },
+      {
+        "id": "not_damaged_117",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "false_positive",
+        "gt_area": 0.0
+      },
+      {
+        "id": "not_damaged_12",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "false_positive",
+        "gt_area": 0.0
+      },
+      {
+        "id": "not_damaged_123",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "missed_egg (empty prediction)",
+        "gt_area": 0.045
+      },
+      {
+        "id": "not_damaged_125",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "missed_egg (empty prediction)",
+        "gt_area": 0.0334
+      },
+      {
+        "id": "not_damaged_139",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "missed_egg (empty prediction)",
+        "gt_area": 0.0938
+      }
+    ],
+    "high_gt_area": [
+      {
+        "id": "not_damaged_35",
+        "iou": 0.811,
+        "gt_area": 0.349
+      },
+      {
+        "id": "not_damaged_144",
+        "iou": 0.731,
+        "gt_area": 0.344
+      },
+      {
+        "id": "not_damaged_100",
+        "iou": 0.854,
+        "gt_area": 0.283
+      },
+      {
+        "id": "not_damaged_148",
+        "iou": 0.945,
+        "gt_area": 0.274
+      },
+      {
+        "id": "not_damaged_4",
+        "iou": 0.0,
+        "gt_area": 0.253
+      },
+      {
+        "id": "not_damaged_29",
+        "iou": 0.0,
+        "gt_area": 0.247
+      },
+      {
+        "id": "not_damaged_19",
+        "iou": 0.784,
+        "gt_area": 0.238
+      },
+      {
+        "id": "not_damaged_136",
+        "iou": 0.663,
+        "gt_area": 0.228
+      },
+      {
+        "id": "not_damaged_101",
+        "iou": 0.761,
+        "gt_area": 0.222
+      },
+      {
+        "id": "not_damaged_21",
+        "iou": 0.982,
+        "gt_area": 0.215
+      }
+    ]
+  },
+  "eval": {
+    "n": 22,
+    "error_types": {
+      "under_segmentation": 10,
+      "ok": 3,
+      "wrong_region / missed_egg": 5,
+      "missed_egg": 2,
+      "false_positive": 1,
+      "over_segmentation": 0,
+      "boundary_error": 1,
+      "extra_false_positive": 0,
+      "missed_egg(s)": 0
+    },
+    "zero_pred": [
+      "not_damaged_111",
+      "not_damaged_119"
+    ],
+    "worst10": [
+      {
+        "id": "not_damaged_111",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "missed_egg (empty prediction)",
+        "gt_area": 0.1288
+      },
+      {
+        "id": "not_damaged_119",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "missed_egg (empty prediction)",
+        "gt_area": 0.1732
+      },
+      {
+        "id": "not_damaged_124",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.043
+      },
+      {
+        "id": "not_damaged_135",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.0282
+      },
+      {
+        "id": "not_damaged_145",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "false_positive",
+        "gt_area": 0.0
+      },
+      {
+        "id": "not_damaged_149",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.0713
+      },
+      {
+        "id": "not_damaged_150",
+        "iou": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.0736
+      },
+      {
+        "id": "not_damaged_160",
+        "iou": 0.01,
+        "precision": 0.041,
+        "recall": 0.013,
+        "err": "wrong_region / missed_egg",
+        "gt_area": 0.0575
+      },
+      {
+        "id": "not_damaged_131",
+        "iou": 0.018,
+        "precision": 1.0,
+        "recall": 0.018,
+        "err": "under_segmentation (partial egg)",
+        "gt_area": 0.3437
+      },
+      {
+        "id": "not_damaged_153",
+        "iou": 0.2,
+        "precision": 1.0,
+        "recall": 0.2,
+        "err": "under_segmentation (partial egg)",
+        "gt_area": 0.0852
+      }
+    ],
+    "high_gt_area": [
+      {
+        "id": "not_damaged_131",
+        "iou": 0.018,
+        "gt_area": 0.344
+      },
+      {
+        "id": "not_damaged_162",
+        "iou": 0.868,
+        "gt_area": 0.227
+      },
+      {
+        "id": "not_damaged_157",
+        "iou": 0.828,
+        "gt_area": 0.192
+      },
+      {
+        "id": "not_damaged_146",
+        "iou": 0.331,
+        "gt_area": 0.18
+      },
+      {
+        "id": "not_damaged_164",
+        "iou": 0.87,
+        "gt_area": 0.176
+      },
+      {
+        "id": "not_damaged_119",
+        "iou": 0.0,
+        "gt_area": 0.173
+      },
+      {
+        "id": "not_damaged_154",
+        "iou": 0.886,
+        "gt_area": 0.162
+      },
+      {
+        "id": "not_damaged_128",
+        "iou": 0.259,
+        "gt_area": 0.143
+      },
+      {
+        "id": "not_damaged_138",
+        "iou": 0.736,
+        "gt_area": 0.139
+      },
+      {
+        "id": "not_damaged_118",
+        "iou": 0.678,
+        "gt_area": 0.137
+      }
+    ]
+  }
+}

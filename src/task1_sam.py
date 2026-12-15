@@ -287,9 +287,22 @@ def process_image(pred, path):
     if len(sel_masks) > 1:
         Ls = [c["app"]["mean_L"] for c in selected]
         Lmax = max(Ls)
-        keep = [i for i, L in enumerate(Ls) if L >= 0.72 * Lmax]
+        keep = [i for i, L in enumerate(Ls) if L >= 0.55 * Lmax]   # 0.72 dropped shaded (but real) eggs; shadows are ~0.3*Lmax
         selected = [selected[i] for i in keep]
         sel_masks = [sel_masks[i] for i in keep]
+
+    # drop large low-confidence false positives (e.g. white plate/cloth patches):
+    # a secondary instance that is both weaker than the best-scoring egg and >=1.8x its area
+    # is a background region, not an egg
+    if len(sel_masks) > 1:
+        areas = [int(m.sum()) for m in sel_masks]
+        bi = int(np.argmax([c["egg_score"] for c in selected]))
+        best_es, best_area = selected[bi]["egg_score"], areas[bi]
+        keep_idx = [i for i in range(len(selected))
+                    if i == bi or not (selected[i]["egg_score"] < 0.85 * best_es
+                                       and areas[i] >= 1.8 * best_area)]
+        selected = [selected[i] for i in keep_idx]
+        sel_masks = [sel_masks[i] for i in keep_idx]
 
     # drop noise instances that are tiny compared with the largest instance
     if len(sel_masks) > 1:

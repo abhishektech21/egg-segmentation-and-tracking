@@ -10,3 +10,5 @@ __pycache__/
 # intermediate
 outputs/sam_masks_v1/
 outputs/classical/*/eval_metrics.json.tmp
+outputs/sam_masks/cand/
+outputs/recover_log.txt

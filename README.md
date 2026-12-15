@@ -13,6 +13,7 @@ src/
   common.py             shared utilities (paths, SAM wrapper with memory-efficient SDPA patch)
   prepare_data.py       dataset download + leakage-aware dev/eval split (4:1, grouped)
   task1_sam.py          Task 1: SAM ViT-B pseudo-GT mask generation (grid prompts + egg prior)
+  task1_recover.py      Task 1: relaxed second-chance pass for images where the strict prior finds nothing
   task2_classical.py    Task 2: classical image-processing pipeline (parameterised)
   task2_experiments.py  Task 2: experiment harness -> outputs/experiments/log.jsonl
   task3_evaluate.py     Task 3: metrics (IoU, Dice, boundary-F1, surface distance, instance recall)
@@ -77,8 +78,8 @@ python src/task4_track.py --video data/video/egg_tracking.mp4
 
 | Task | What was done | Result |
 |---|---|---|
-| 1 | SAM ViT-B, 16×16 grid prompts → 768 candidates/image → egg prior (geometry + appearance) → NMS → union mask | 110 pseudo-GT masks; **~0.9 s/img, 1.05 GB peak RAM** on 2-core CPU |
-| 2 | Classical pipeline: whiteness-map hysteresis blobs + edge-ellipse fits, unified egg-prior scoring | dev/eval metrics in report; experiments logged (24 trials, incl. dead ends) |
+| 1 | SAM ViT-B, 16×16 grid prompts → 768 candidates/image → egg prior (geometry + appearance) → NMS → union mask | 110 pseudo-GT masks (hist 0/1/2/3 eggs = 12/78/11/9), mean egg area 11.7%, ~20–35 s/img on 2-core CPU |
+| 2 | Classical pipeline: whiteness-map hysteresis blobs + edge-ellipse fits, unified egg-prior scoring, single-gate fallback for white-on-white scenes | dev IoU 0.495 (0.514 over the 77 non-empty-GT images) / eval 0.327 (0.343 over 21 non-empty-GT); 26 logged trials incl. dead ends |
 | 3 | IoU / Dice / boundary-F1 / surface distance / instance recall vs SAM GT, error taxonomy, worst-case gallery | report section 3 |
 | 4 | Classical egg detector + Kalman/Hungarian tracker, 2 tracks held for 9.2 s → 41.7 s across hand-carry/occlusion | `outputs/video_tracking/tracked_output.mp4` |
 
@@ -92,6 +93,7 @@ that threshold and assign whole clusters, getting **0%** near-duplicate leakage 
 
 ## AI tools disclosure
 
-AI coding assistance (Anthropic Claude via the Arena agent) was used to help write the
-Python code, run experiments, and draft the report. All methods are classical and fully
-explained in the report; the experiment log records every trial including failures.
+AI coding assistance (an AI coding agent) was used to help write the Python code, run
+experiments, and draft the report. All methods are classical, fully explained in the
+report, and reproducible from this repo; the experiment log records every trial including
+failures. I can walk through every part of the implementation and modify it on request.

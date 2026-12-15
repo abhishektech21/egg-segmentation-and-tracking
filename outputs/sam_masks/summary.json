@@ -1,0 +1,40 @@
+{
+  "n": 110,
+  "instances_hist": {
+    "0": 12,
+    "1": 78,
+    "2": 11,
+    "3": 9
+  },
+  "mean_instances": 1.1545454545454545,
+  "n_empty": 12,
+  "mean_area_frac": 0.11693152965198865,
+  "empty": [
+    "not_damaged_116",
+    "not_damaged_117",
+    "not_damaged_12",
+    "not_damaged_145",
+    "not_damaged_20",
+    "not_damaged_24",
+    "not_damaged_27",
+    "not_damaged_36",
+    "not_damaged_39",
+    "not_damaged_41",
+    "not_damaged_44",
+    "not_damaged_78"
+  ],
+  "figure_ids": [
+    "not_damaged_1",
+    "not_damaged_10",
+    "not_damaged_100",
+    "not_damaged_101",
+    "not_damaged_102",
+    "not_damaged_104",
+    "not_damaged_113",
+    "not_damaged_114",
+    "not_damaged_115",
+    "not_damaged_118",
+    "not_damaged_103",
+    "not_damaged_105"
+  ]
+}

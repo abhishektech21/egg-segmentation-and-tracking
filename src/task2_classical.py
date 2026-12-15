@@ -61,6 +61,7 @@ DEFAULT_CFG = dict(
     ell_min_area=0.005,       # min ellipse area fraction
     ell_max_area=0.55,
     ell_max_aspect=2.6,
+    ell_contrast_gate=True,   # apply the luminance-contrast gate to ellipse candidates too (trial 24 tests off)
     # -- unify / scoring gates
     min_area_frac=0.008,
     max_area_frac=0.35,
@@ -76,6 +77,11 @@ DEFAULT_CFG = dict(
     rel_area_min=0.18,
     shadow_L_ratio=0.72,
     iou_dup=0.5,
+    # -- empty-result fallback (white-on-white scenes): if no candidate passes all
+    #    gates, accept the best candidate that violates only ONE gate (never area_hi,
+    #    which is the whole-scene blob) when its ungated prior is still high enough
+    fallback_single_gate=True,
+    fallback_min_prior=0.40,
     # -- refinement
     hull_smooth=False,
     ellipse_fit=False,
@@ -268,21 +274,40 @@ def region_features(pre, m):
     return g
 
 
-def score_candidate(f, cfg, coverage=None):
+def gate_violations(f, cfg, family=None):
+    """Names of hard gates a candidate fails (empty list = admissible)."""
+    if f is None:
+        return ["none"]
+    v = []
+    edge_family = (family == "ellipse") and not cfg.get("ell_contrast_gate", True)
+    if f["area_frac"] < cfg["min_area_frac"]:
+        v.append("area_lo")
+    if f["area_frac"] > cfg["max_area_frac"]:
+        v.append("area_hi")
+    if f["solidity"] < cfg["min_solidity"]:
+        v.append("solidity")
+    if f["ell_fill"] < cfg["min_ell_fill"]:
+        v.append("ell_fill")
+    if f["aspect"] > cfg["max_aspect"]:
+        v.append("aspect_hi")
+    if f["aspect"] < cfg["min_aspect"]:
+        v.append("aspect_lo")
+    if f["border_contact"] > cfg["max_border_contact"]:
+        v.append("border")
+    if f["mean_S"] > cfg["max_mean_s"]:
+        v.append("mean_S")
+    if f["mean_L"] < cfg["min_mean_L"]:
+        v.append("mean_L")
+    if (not edge_family) and f["contrast_L"] < cfg["min_contrast_L"]:
+        v.append("contrast_L")
+    return v
+
+
+def score_candidate(f, cfg, coverage=None, family=None):
     """Egg prior in [0,1]; hard gates return 0."""
     if f is None:
         return 0.0
-    if f["area_frac"] < cfg["min_area_frac"] or f["area_frac"] > cfg["max_area_frac"]:
-        return 0.0
-    if f["solidity"] < cfg["min_solidity"] or f["ell_fill"] < cfg["min_ell_fill"]:
-        return 0.0
-    if f["aspect"] > cfg["max_aspect"] or f["aspect"] < cfg["min_aspect"]:
-        return 0.0
-    if f["border_contact"] > cfg["max_border_contact"]:
-        return 0.0
-    if f["mean_S"] > cfg["max_mean_s"] or f["mean_L"] < cfg["min_mean_L"]:
-        return 0.0
-    if f["contrast_L"] < cfg["min_contrast_L"]:
+    if gate_violations(f, cfg, family):
         return 0.0
     s = 0.0
     s += 0.22 * min(1.0, max(0.0, (f["solidity"] - cfg["min_solidity"]) / 0.12))
@@ -357,7 +382,7 @@ def segment_debug(img, cfg_in=None):
 
     scored = []
     for m, f, cov, fam in cands:
-        s = score_candidate(f, cfg, cov)
+        s = score_candidate(f, cfg, cov, family=fam)
         if s > 0:
             scored.append((m, s, fam, f))
 
@@ -379,6 +404,41 @@ def segment_debug(img, cfg_in=None):
         keep2 = [i for i, f in enumerate(feats) if f["area"] >= cfg["rel_area_min"] * amax]
         kept_masks = [kept_masks[i] for i in keep2]
         kept_scores = [kept_scores[i] for i in keep2]
+
+    if not kept_masks and cfg.get("fallback_single_gate", False):
+        best = None
+        for m, f, cov, fam in cands:
+            if f is None:
+                continue
+            viol = gate_violations(f, cfg, fam)
+            if len(viol) != 1 or viol[0] == "area_hi":
+                continue
+            # ungated prior: temporarily admit the candidate by relaxing the one failed gate
+            c2 = dict(cfg)
+            if viol[0] == "contrast_L":
+                c2["min_contrast_L"] = min(c2["min_contrast_L"], f["contrast_L"])
+            elif viol[0] == "solidity":
+                c2["min_solidity"] = min(c2["min_solidity"], f["solidity"])
+            elif viol[0] == "ell_fill":
+                c2["min_ell_fill"] = min(c2["min_ell_fill"], f["ell_fill"])
+            elif viol[0] == "aspect_hi":
+                c2["max_aspect"] = max(c2["max_aspect"], f["aspect"])
+            elif viol[0] == "aspect_lo":
+                c2["min_aspect"] = min(c2["min_aspect"], f["aspect"])
+            elif viol[0] == "border":
+                c2["max_border_contact"] = max(c2["max_border_contact"], f["border_contact"])
+            elif viol[0] == "mean_L":
+                c2["min_mean_L"] = min(c2["min_mean_L"], f["mean_L"])
+            elif viol[0] == "mean_S":
+                c2["max_mean_s"] = max(c2["max_mean_s"], f["mean_S"])
+            elif viol[0] == "area_lo":
+                c2["min_area_frac"] = min(c2["min_area_frac"], f["area_frac"])
+            s = score_candidate(f, c2, cov, family=fam)
+            if s >= cfg.get("fallback_min_prior", 0.40) and (best is None or s > best[1]):
+                best = (m, s)
+        if best is not None:
+            kept_masks.append(best[0])
+            kept_scores.append(round(best[1], 3))
 
     union = np.zeros((H, W), np.uint8)
     final_masks = []

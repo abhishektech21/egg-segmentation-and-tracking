@@ -1,0 +1,34 @@
+{
+  "id": "not_damaged_106",
+  "n_candidates_raw": 410,
+  "n_candidates_kept": 0,
+  "n_finalists": 0,
+  "n_instances": 1,
+  "instances": [
+    {
+      "sam_score": 0.8658784627914429,
+      "seed": [
+        380.0,
+        380.0
+      ],
+      "k": 2,
+      "area_frac": 0.1136279296875,
+      "egg_score": 0.7121545308268521,
+      "source": "recover",
+      "solidity": 0.9892484632800915,
+      "ell_fill": 0.9950506693671184,
+      "aspect": 1.0195919747746962,
+      "w": 240.7623291015625,
+      "h": 245.47933959960938,
+      "border_contact": 0.0,
+      "mean_L": 195.18572998046875,
+      "std_L": 23.517906188964844,
+      "mean_S": 7.229653358459473,
+      "ring_L": 151.53326416015625,
+      "ring_S": 22.0,
+      "contrast_L": 43.6524658203125
+    }
+  ],
+  "runner_ups": [],
+  "recovered_from_zero": true
+}
