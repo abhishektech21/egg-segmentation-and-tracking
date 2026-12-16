@@ -178,7 +178,7 @@ Implemented a multi-object tracking pipeline for the video *Raw and Boiled Egg S
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/egg-segmentation-and-tracking.git
+git clone https://github.com/abhishektech21/egg-segmentation-and-tracking.git
 
 cd egg-segmentation-and-tracking
 ```
