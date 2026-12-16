@@ -271,7 +271,7 @@ explicitly rather than showing a placeholder or an invented URL. To finish:
 
 1. Upload `outputs/video_tracking/tracked_output.mp4` to Google Drive, share
    "anyone with the link".
-2. `python src/set_drive_link.py "https://drive.google.com/file/d/<ID>/view?usp=sharing"`
+2. `python src/set_drive_link.py "https://drive.google.com/file/d/1thpm5MxLXvoWXpksbXxVMD1cqaQW_JuU/view?usp=sharing"`
    — this writes `report/drive_link.txt` and rebuilds `report.html` + `report.pdf`.
 
 ## Publishing
