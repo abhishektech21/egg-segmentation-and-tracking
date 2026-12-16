@@ -326,4 +326,3 @@ Computer Vision | Deep Learning | Image Processing | Object Tracking
 
 ---
 
-**Note:** The repository URL should be updated after publishing the project on GitHub. The dataset, pretrained model weights, and large files are excluded from Git where appropriate.
