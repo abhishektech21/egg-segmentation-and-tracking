@@ -4,7 +4,7 @@ Classical + SAM-based segmentation of eggs, evaluated against SAM pseudo-ground-
 plus multi-object egg tracking on a YouTube video.
 
 **Report (PDF):** [`report/report.pdf`](report/report.pdf) (17 pages)
-**Tracking video (annotated MP4):** `outputs/video_tracking/tracked_output.mp4` — **not yet uploaded to Google Drive** (manual step, see [Video link](#video-link)); no Drive URL is claimed until one exists.
+**Tracking video (annotated MP4):** `outputs/video_tracking/tracked_output.mp4` — **not yet uploaded to Google Drive** (manual step, see [Video link]([https://drive.google.com/file/d/1thpm5MxLXvoWXpksbXxVMD1cqaQW_JuU/view?usp=sharing]));
 **Repo status:** local git repository only — no remote is configured, so the repository is **not public** yet (see [Publishing](#publishing)).
 
 ---
