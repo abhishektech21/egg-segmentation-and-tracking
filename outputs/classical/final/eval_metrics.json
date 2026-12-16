@@ -146,7 +146,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 31576,
@@ -261,7 +261,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 42701,
@@ -376,7 +376,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 1.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -399,7 +399,7 @@
         "recall": 0.0,
         "specificity": 0.9724755859375,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 11274,
         "fn": 0,
@@ -422,7 +422,7 @@
         "recall": 0.0,
         "specificity": 0.97135986328125,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 11731,
         "fn": 0,
@@ -514,7 +514,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 18423,
@@ -537,7 +537,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 13663,
@@ -744,7 +744,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 38405,
@@ -859,7 +859,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 52608,
@@ -1250,7 +1250,7 @@
         "recall": 0.0,
         "specificity": 0.9938525390625,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 2518,
         "fn": 0,
@@ -1319,7 +1319,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 1.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -1365,7 +1365,7 @@
         "recall": 0.0,
         "specificity": 0.99045166015625,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 3911,
         "fn": 0,
@@ -1503,7 +1503,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 26143,
@@ -1595,7 +1595,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 1.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -1641,7 +1641,7 @@
         "recall": 0.0,
         "specificity": 0.9617724609375,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 15658,
         "fn": 0,
@@ -1664,7 +1664,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 103511,
@@ -1710,7 +1710,7 @@
         "recall": 0.0,
         "specificity": 0.94619384765625,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 22039,
         "fn": 0,
@@ -1779,7 +1779,7 @@
         "recall": 0.0,
         "specificity": 0.92076171875,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 32456,
         "fn": 0,
@@ -1940,7 +1940,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 39816,
@@ -1986,7 +1986,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 1.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 0,
@@ -2034,7 +2034,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 52754,
@@ -2126,7 +2126,7 @@
         "recall": 0.0,
         "specificity": 1.0,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 0,
         "fn": 70951,
@@ -2287,7 +2287,7 @@
         "recall": 0.0,
         "specificity": 0.99108154296875,
         "bf1": 0.0,
-        "surf_dist": NaN,
+        "surf_dist": null,
         "tp": 0,
         "fp": 3653,
         "fn": 0,
@@ -2542,63 +2542,81 @@
         "std": 0.35414256040993547,
         "median": 0.6146531645858354,
         "p10": 0.0,
-        "p90": 0.9307310295412049
+        "p90": 0.9307310295412049,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "dice": {
         "mean": 0.5260559438939189,
         "std": 0.3924756343761377,
         "median": 0.7264044861253808,
         "p10": 0.0,
-        "p90": 0.9140113318139534
+        "p90": 0.9140113318139534,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "precision": {
         "mean": 0.6306086563256748,
         "std": 0.4637739079358835,
         "median": 0.9846303717104857,
         "p10": 0.0,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "recall": {
         "mean": 0.4807808262499447,
         "std": 0.36478430794126204,
         "median": 0.6146531645858354,
         "p10": 0.0,
-        "p90": 0.8746351785312302
+        "p90": 0.8746351785312302,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "specificity": {
         "mean": 0.9855408165178736,
         "std": 0.04324591742790776,
         "median": 0.9999948949030713,
         "p10": 0.9670122432179151,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "bf1": {
         "mean": 0.1432575991778245,
         "std": 0.284173823858693,
         "median": 0.0,
         "p10": 0.0,
-        "p90": 0.6330151586906665
+        "p90": 0.6330151586906665,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "surf_dist": {
         "mean": 41.98767759440322,
         "std": 58.46460707886153,
         "median": 19.739495504987307,
         "p10": 7.561926876306043,
-        "p90": 121.47248033470864
+        "p90": 121.47248033470864,
+        "n_defined": 68,
+        "n_undefined": 20
       },
       "instance_recall": {
         "mean": 0.6032196969696969,
         "std": 0.4735748020612825,
         "median": 1.0,
         "p10": 0.0,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "instance_precision": {
         "mean": 0.6837121212121212,
         "std": 0.45922074746638053,
         "median": 1.0,
         "p10": 0.0,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 88,
+        "n_undefined": 0
       },
       "n": 88,
       "n_iou_ge_0.85": 12,
@@ -2627,63 +2645,81 @@
         "std": 0.3406740881070933,
         "median": 0.22910083085154315,
         "p10": 0.0,
-        "p90": 0.8639768739756629
+        "p90": 0.8639768739756629,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "dice": {
         "mean": 0.39806408004801086,
         "std": 0.3740435714273186,
         "median": 0.37271286275456883,
         "p10": 0.0,
-        "p90": 0.9269808260211487
+        "p90": 0.9269808260211487,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "precision": {
         "mean": 0.6158806748147675,
         "std": 0.4658720092463793,
         "median": 0.9494566699346447,
         "p10": 0.0,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "recall": {
         "mean": 0.3334883372828071,
         "std": 0.3461095223579485,
         "median": 0.2396369392752386,
         "p10": 0.0,
-        "p90": 0.8639969013155265
+        "p90": 0.8639969013155265,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "specificity": {
         "mean": 0.9795190234121356,
         "std": 0.06564534644197417,
         "median": 0.9999744755433164,
         "p10": 0.9818823193422467,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "bf1": {
         "mean": 0.03309889451643169,
         "std": 0.06071930497154464,
         "median": 0.0,
         "p10": 0.0,
-        "p90": 0.13224430010066135
+        "p90": 0.13224430010066135,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "surf_dist": {
         "mean": 74.39292379636524,
         "std": 63.958664476050465,
         "median": 58.92376619934872,
         "p10": 9.857871344395363,
-        "p90": 174.1969835166308
+        "p90": 174.1969835166308,
+        "n_defined": 19,
+        "n_undefined": 3
       },
       "instance_recall": {
         "mean": 0.3409090909090909,
         "std": 0.40972173584818067,
         "median": 0.0,
         "p10": 0.0,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "instance_precision": {
         "mean": 0.6136363636363636,
         "std": 0.4751032945537926,
         "median": 1.0,
         "p10": 0.0,
-        "p90": 1.0
+        "p90": 1.0,
+        "n_defined": 22,
+        "n_undefined": 0
       },
       "n": 22,
       "n_iou_ge_0.85": 3,

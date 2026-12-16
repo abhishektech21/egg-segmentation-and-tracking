@@ -68,9 +68,13 @@ def image_metrics(pred, gt, tol=2):
     if bp.sum() and bg.sum():
         dt_g = ndi.distance_transform_edt(~bg)
         dt_p = ndi.distance_transform_edt(~bp)
-        sd = float((dt_g[bp].mean() + dt_p[bg].mean()) / 2)
+        sd_raw = float((dt_g[bp].mean() + dt_p[bg].mean()) / 2)
+        sd = sd_raw if np.isfinite(sd_raw) else None      # undefined when a boundary is empty
     else:
-        sd = float("nan")
+        sd = None
+    vals = [iou, dice, prec, rec, spec, bf1]
+    if not all(np.isfinite(vals)):
+        raise ValueError("non-finite metric produced")
     return dict(iou=float(iou), dice=float(dice), precision=float(prec), recall=float(rec),
                 specificity=float(spec), bf1=float(bf1), surf_dist=sd,
                 tp=tp, fp=fp, fn=fn, tn=tn)
@@ -153,10 +157,15 @@ def agg(rows):
     out = {}
     for k in ["iou", "dice", "precision", "recall", "specificity", "bf1", "surf_dist",
               "instance_recall", "instance_precision"]:
-        v = np.array([r[k] for r in rows], dtype=float)
-        v = v[~np.isnan(v)]
+        v = np.array([np.nan if r[k] is None else r[k] for r in rows], dtype=float)
+        v = v[np.isfinite(v)]
+        n_def = len(rows) - len(v)
+        if len(v) == 0:
+            out[k] = dict(mean=None, std=None, median=None, p10=None, p90=None, n_defined=0)
+            continue
         out[k] = dict(mean=float(v.mean()), std=float(v.std()), median=float(np.median(v)),
-                      p10=float(np.percentile(v, 10)), p90=float(np.percentile(v, 90)))
+                      p10=float(np.percentile(v, 10)), p90=float(np.percentile(v, 90)),
+                      n_defined=int(len(v)), n_undefined=int(n_def))
     out["n"] = len(rows)
     ious = np.array([r["iou"] for r in rows])
     out["n_iou_ge_0.85"] = int((ious >= 0.85).sum())
@@ -189,8 +198,55 @@ def main():
         print(s, json.dumps({k: round(v["mean"], 3) for k, v in all_agg[s].items() if isinstance(v, dict) and "mean" in v}, ensure_ascii=False))
         print("  error types:", all_agg[s]["error_types"])
     outp = args.out or os.path.join(pred_dir, "eval_metrics.json")
-    save_json({"per_image": all_rows, "aggregate": all_agg}, outp)
+    payload = _finite({"per_image": all_rows, "aggregate": all_agg})
+    save_json(payload, outp)
     print("saved", outp)
+
+    # CSV exports next to the JSON (strict-JSON safe: undefined -> empty cell)
+    import csv
+    cols = ["id", "iou", "dice", "precision", "recall", "specificity", "bf1", "surf_dist",
+            "tp", "fp", "fn", "tn", "n_gt", "n_pred", "matched_gt", "matched_pred",
+            "instance_recall", "instance_precision", "gt_area_frac", "pred_area_frac", "error_type"]
+    for s in args.sets:
+        cp = os.path.join(pred_dir, f"per_image_{s}.csv")
+        with open(cp, "w", newline="") as fh:
+            wr = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+            wr.writeheader()
+            for r in all_rows[s]:
+                wr.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in cols})
+        print("saved", cp)
+    summary_rows = []
+    for s in args.sets:
+        a = all_agg[s]
+        summary_rows.append(dict(
+            split=s, n=a["n"],
+            iou_mean=a["iou"]["mean"], iou_median=a["iou"]["median"],
+            iou_ci95_low=a["iou_mean_ci95"][0], iou_ci95_high=a["iou_mean_ci95"][1],
+            dice_mean=a["dice"]["mean"], precision_mean=a["precision"]["mean"],
+            recall_mean=a["recall"]["mean"], specificity_mean=a["specificity"]["mean"],
+            bf1_mean=a["bf1"]["mean"], surf_dist_mean=a["surf_dist"]["mean"],
+            instance_recall_mean=a["instance_recall"]["mean"],
+            instance_precision_mean=a["instance_precision"]["mean"],
+            n_iou_ge_0_85=a["n_iou_ge_0.85"], n_iou_ge_0_70=a["n_iou_ge_0.70"],
+            n_iou_lt_0_50=a["n_iou_lt_0.50"],
+        ))
+    sp_path = os.path.join(pred_dir, "eval_summary.csv")
+    with open(sp_path, "w", newline="") as fh:
+        wr = csv.DictWriter(fh, fieldnames=list(summary_rows[0].keys()))
+        wr.writeheader()
+        wr.writerows(summary_rows)
+    print("saved", sp_path)
+
+
+def _finite(obj):
+    """Recursively replace non-finite floats with None so the JSON is strict."""
+    if isinstance(obj, float):
+        return obj if np.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: _finite(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_finite(v) for v in obj]
+    return obj
 
 
 if __name__ == "__main__":

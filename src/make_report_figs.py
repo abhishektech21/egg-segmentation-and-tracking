@@ -103,6 +103,26 @@ def exp_log_chart(log_path, out_path):
     plt.close(fig)
 
 
+def task4_frames(video_path, out_path, times=(10.4, 17.5, 23.3, 28.8, 31.3, 34.6, 37.5, 41.7)):
+    """Contact sheet of annotated tracking frames (from the current tracked video)."""
+    cap = cv2.VideoCapture(video_path)
+    fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
+    tiles = []
+    for t in times:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(round(t * fps)))
+        ok, fr = cap.read()
+        if not ok:
+            continue
+        s = cv2.resize(fr, (640, 360))
+        cv2.putText(s, f"t={t:.1f}s", (10, 340), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 4, cv2.LINE_AA)
+        cv2.putText(s, f"t={t:.1f}s", (10, 340), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+        tiles.append(s)
+    cap.release()
+    rows = [np.hstack(tiles[i:i + 2]) for i in range(0, len(tiles), 2)]
+    cv2.imwrite(out_path, np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 86])
+    print("wrote", out_path)
+
+
 def main():
     from src.common import OUT_DIR as O
     pred_dir = os.path.join(O, "classical", "final")
@@ -111,6 +131,8 @@ def main():
     examples_grid(pred_dir, sp["dev"], os.path.join(FIG_DIR, "task2_examples_dev.jpg"), n=9)
     examples_grid(pred_dir, sp["eval"], os.path.join(FIG_DIR, "task2_examples_eval.jpg"), n=6)
     exp_log_chart(os.path.join(O, "experiments", "log.jsonl"), os.path.join(FIG_DIR, "task2_experiment_chart.png"))
+    task4_frames(os.path.join(O, "video_tracking", "tracked_output.mp4"),
+                 os.path.join(FIG_DIR, "task4_tracking_frames.jpg"))
     print("figs done")
 
 

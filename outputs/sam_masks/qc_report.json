@@ -1,0 +1,443 @@
+{
+  "n_images": 110,
+  "n_with_mask": 110,
+  "n_missing_mask": 0,
+  "flag_counts": {
+    "speckle": 39,
+    "leak_like": 6,
+    "border_leak": 4,
+    "empty": 12,
+    "merged_suspect": 1
+  },
+  "n_clean": 58,
+  "n_problem": 52,
+  "problems": [
+    {
+      "id": "not_damaged_100",
+      "flags": [
+        "speckle",
+        "leak_like"
+      ],
+      "area_frac": 0.28266,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_102",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.18362,
+      "n_comp": 6
+    },
+    {
+      "id": "not_damaged_103",
+      "flags": [
+        "speckle",
+        "border_leak"
+      ],
+      "area_frac": 0.20182,
+      "n_comp": 5
+    },
+    {
+      "id": "not_damaged_104",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.07709,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_107",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.12168,
+      "n_comp": 11
+    },
+    {
+      "id": "not_damaged_109",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.10425,
+      "n_comp": 10
+    },
+    {
+      "id": "not_damaged_112",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.09947,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_113",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.10203,
+      "n_comp": 7
+    },
+    {
+      "id": "not_damaged_116",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_117",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_118",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.13656,
+      "n_comp": 4
+    },
+    {
+      "id": "not_damaged_119",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.17322,
+      "n_comp": 16
+    },
+    {
+      "id": "not_damaged_11",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.06837,
+      "n_comp": 3
+    },
+    {
+      "id": "not_damaged_122",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.07735,
+      "n_comp": 3
+    },
+    {
+      "id": "not_damaged_123",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.04498,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_128",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.14256,
+      "n_comp": 4
+    },
+    {
+      "id": "not_damaged_12",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_131",
+      "flags": [
+        "speckle",
+        "border_leak",
+        "leak_like"
+      ],
+      "area_frac": 0.34367,
+      "n_comp": 115
+    },
+    {
+      "id": "not_damaged_135",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.02825,
+      "n_comp": 4
+    },
+    {
+      "id": "not_damaged_136",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.22849,
+      "n_comp": 4
+    },
+    {
+      "id": "not_damaged_138",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.13915,
+      "n_comp": 6
+    },
+    {
+      "id": "not_damaged_139",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.09376,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_13",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.03859,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_142",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.20986,
+      "n_comp": 9
+    },
+    {
+      "id": "not_damaged_143",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.12844,
+      "n_comp": 3
+    },
+    {
+      "id": "not_damaged_144",
+      "flags": [
+        "leak_like"
+      ],
+      "area_frac": 0.34449,
+      "n_comp": 1
+    },
+    {
+      "id": "not_damaged_145",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_148",
+      "flags": [
+        "speckle",
+        "leak_like"
+      ],
+      "area_frac": 0.27396,
+      "n_comp": 6
+    },
+    {
+      "id": "not_damaged_14",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.06076,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_157",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.19184,
+      "n_comp": 4
+    },
+    {
+      "id": "not_damaged_158",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.12341,
+      "n_comp": 5
+    },
+    {
+      "id": "not_damaged_160",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.0575,
+      "n_comp": 9
+    },
+    {
+      "id": "not_damaged_161",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.12471,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_16",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.09631,
+      "n_comp": 32
+    },
+    {
+      "id": "not_damaged_20",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_24",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_25",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.09428,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_27",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_29",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.24655,
+      "n_comp": 7
+    },
+    {
+      "id": "not_damaged_31",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.13216,
+      "n_comp": 10
+    },
+    {
+      "id": "not_damaged_35",
+      "flags": [
+        "speckle",
+        "leak_like",
+        "merged_suspect"
+      ],
+      "area_frac": 0.34944,
+      "n_comp": 9
+    },
+    {
+      "id": "not_damaged_36",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_37",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.15245,
+      "n_comp": 4
+    },
+    {
+      "id": "not_damaged_39",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_40",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.08099,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_41",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_42",
+      "flags": [
+        "speckle",
+        "border_leak"
+      ],
+      "area_frac": 0.09688,
+      "n_comp": 56
+    },
+    {
+      "id": "not_damaged_43",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.12834,
+      "n_comp": 19
+    },
+    {
+      "id": "not_damaged_44",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    },
+    {
+      "id": "not_damaged_4",
+      "flags": [
+        "speckle",
+        "border_leak",
+        "leak_like"
+      ],
+      "area_frac": 0.25271,
+      "n_comp": 7
+    },
+    {
+      "id": "not_damaged_52",
+      "flags": [
+        "speckle"
+      ],
+      "area_frac": 0.06906,
+      "n_comp": 2
+    },
+    {
+      "id": "not_damaged_78",
+      "flags": [
+        "empty"
+      ],
+      "area_frac": 0.0,
+      "n_comp": 0
+    }
+  ],
+  "note": "SAM masks are heuristic pseudo-labels, not human-verified ground truth. Flags mark likely defects; images were NOT dropped \u2014 evaluation reports them as-is."
+}

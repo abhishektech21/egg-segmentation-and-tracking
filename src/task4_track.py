@@ -53,6 +53,8 @@ DET_CFG = dict(
     recover_enabled=False,
 )
 BRIGHT_FRAC_GATE = 0.008   # title cards have <0.2% near-white pixels
+CARD_FRAC_GATE = 0.50      # >=50% flat green/olive graphic area => title card (scene boundary)
+CARD_PERSIST = 8           # consecutive title-card frames before tracks are retired (0.33 s)
 SPLIT_ASPECT = 1.75        # blob aspect above this is probably 2 touching eggs
 TRACK_WORK_W, TRACK_WORK_H = 640, 360
 
@@ -150,7 +152,16 @@ def detect(img_rgb, cfg=DET_CFG):
     w, L, S = whiteness(img_rgb, cfg["blur_sigma"])
     bright_frac = float((L > 230).mean())
     if bright_frac < BRIGHT_FRAC_GATE:
-        return [], dict(skipped=True, bright_frac=bright_frac)
+        # No plausible egg pixels. Two different situations share this gate:
+        #   - a title card: a flat saturated (olive-green) graphic filling most of
+        #     the frame -> scene boundary, tracks must be retired;
+        #   - an in-scene occluded frame: a hand over the eggs or a fade -> the
+        #     eggs are still there, tracks must survive briefly.
+        hsv = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2HSV).astype(np.float32)
+        Hh, Ss, Vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+        card_frac = float(((Hh >= 30) & (Hh <= 90) & (Ss >= 40) & (Vv >= 40)).mean())
+        kind = "title_card" if card_frac >= CARD_FRAC_GATE else "occluded"
+        return [], dict(skipped=True, kind=kind, bright_frac=bright_frac, card_frac=card_frac)
 
     weak = (w >= cfg["w_low"]).astype(np.uint8)
     strong = (w >= cfg["w_high"]).astype(np.uint8)
@@ -176,8 +187,7 @@ def detect(img_rgb, cfg=DET_CFG):
             continue
         parts = [blob]
         # split elongated / oversized blobs (two touching eggs)
-        median_area = None
-        if g["aspect"] > SPLIT_ASPECT and g["area_frac_check" if False else "area"] > 0:
+        if g["aspect"] > SPLIT_ASPECT and g["area"] > 0:
             parts = split_touching(blob, L, n_expected=2)
         for pm in parts:
             gp = _geom(pm)
@@ -203,7 +213,7 @@ def detect(img_rgb, cfg=DET_CFG):
     if len(out) > 1:
         amax = max(o["area"] for o in out)
         out = [o for o in out if o["area"] >= cfg["rel_area_min"] * amax]
-    return out, dict(skipped=False, bright_frac=bright_frac)
+    return out, dict(skipped=False, kind="egg_scene", bright_frac=bright_frac, card_frac=0.0)
 
 
 # ------------------------------------------------------------------ tracking
@@ -265,15 +275,24 @@ def track_video(video_path, out_dir, max_frames=None, save_video=True, verbose=T
         vp = os.path.join(out_dir, "tracked_output.mp4")
         writer = cv2.VideoWriter(vp, cv2.VideoWriter_fourcc(*"mp4v"), fps, (W, H))
 
+    Track._next = 1      # deterministic IDs for every run
     tracks = []          # active (incl. coasting)
     finished = []        # archived
     rows = []            # per-frame detections/tracks for CSV
     frame_stats = []
+    card_run = 0         # consecutive title-card frames (scene boundary detector)
+    kind_counts = {}     # diagnostics: frames per frame class
     MAX_MISSES = 120     # keep a lost track alive for 5 s (eggs get carried/occluded)
     ACTIVE_MISSES = 12   # "active" = seen within the last 0.5 s
     MAX_DIST = 160.0     # px (work-res) association gate for active tracks
     LOST_DIST = 600.0    # wider gate when re-acquiring a lost track (egg carried away)
     LOST_PENALTY = 150.0 # prefer an active track over a lost one for the same detection
+    # Area prior for LOST tracks is tiny on purpose: a hand grip turns an egg
+    # edge-on, dropping its visible area ~4x (e.g. 4052 -> 1046 px at f748), so
+    # an area-based cost swaps the identities of a carried and a resting egg.
+    # Lost tracks therefore re-acquire on position first (area is only a
+    # tie-breaker); active tracks keep the strong area prior.
+    LOST_AREA_W = 8.0
 
     f = 0
     t0 = time.time()
@@ -308,8 +327,10 @@ def track_video(video_path, out_dir, max_frames=None, save_video=True, verbose=T
                     elif dist <= LOST_DIST:
                         # lost-track re-acquisition: sticky identity across
                         # hand-carry gaps; cost scales with distance so the
-                        # geometrically nearest lost egg wins
-                        C[i, j] = LOST_PENALTY + 0.35 * dist + 40.0 * ar
+                        # geometrically nearest lost egg wins, and the area
+                        # prior is only a tie-breaker (LOST_AREA_W) because a
+                        # grip changes the projected area ~4x.
+                        C[i, j] = LOST_PENALTY + 0.35 * dist + LOST_AREA_W * ar
             ri, ci = linear_sum_assignment(C)
             for i, j in zip(ri, ci):
                 if C[i, j] < 600.0:
@@ -321,56 +342,95 @@ def track_video(video_path, out_dir, max_frames=None, save_video=True, verbose=T
                 nt.confirmed = False
                 tracks.append(nt)
 
-        # age out missed tracks (never age during gated title cards)
+        # ---- track lifecycle ------------------------------------------------
+        # 1) every frame without a hit ages the track - gated/skipped frames
+        #    included (the old code let missed counts freeze on title cards, so
+        #    tracks never expired and were drawn as ghosts on the closing cards);
+        # 2) a run of title-card frames is a scene boundary: all tracks are
+        #    retired so IDs are never carried into an unrelated scene;
+        # 3) short in-scene occlusions (hand over the eggs) only age the track,
+        #    which is re-acquired with the same ID when the eggs reappear.
+        kind = info.get("kind", "egg_scene")
+        in_scene = (kind == "egg_scene")
+        card_run = card_run + 1 if kind == "title_card" else 0
+        kind_counts[kind] = kind_counts.get(kind, 0) + 1
+
         still = []
         for t in tracks:
-            if t.last_frame < f and not info.get("skipped", False):
+            if t.last_frame < f:
                 t.misses += 1
-            if t.misses > MAX_MISSES:
+            retired = (t.misses > MAX_MISSES) or (kind == "title_card" and card_run >= CARD_PERSIST)
+            if retired:
                 finished.append(t)
             else:
                 still.append(t)
         tracks = still
 
-        active = [t for t in tracks if (t.confirmed or t.last_frame == f) and t.misses <= ACTIVE_MISSES]
-        lost_vis = [t for t in tracks if t.confirmed and ACTIVE_MISSES < t.misses <= MAX_MISSES]
-        for t in active:
-            rows.append(dict(frame=f, t_sec=round(f / fps, 2), track_id=t.id,
-                             status=("detected" if t.last_frame == f else "coasting"),
+        for t in tracks:
+            if t.last_frame == f:
+                st = "detected"
+            elif in_scene and t.misses <= ACTIVE_MISSES:
+                st = "coasting"
+            else:
+                st = "occluded"
+            rows.append(dict(frame=f, t_sec=round(f / fps, 2), track_id=t.id, status=st,
                              x=round(t.x * W / TRACK_WORK_W, 1), y=round(t.y * H / TRACK_WORK_H, 1),
                              area=round(t.area), hits=t.hits))
-        frame_stats.append(dict(frame=f, n_det=len(dets), n_tracks=len(active),
-                                skipped=bool(info.get("skipped", False))))
+        now_det = [t for t in tracks if t.last_frame == f]            # drawn with mask this frame
+        occ_now = [t for t in tracks if t.last_frame < f and t.confirmed
+                   and t.misses <= MAX_MISSES and in_scene]           # alive but hidden (HUD only)
+        n_visible = len(now_det)
+        frame_stats.append(dict(frame=f, n_det=len(dets), n_tracks=n_visible,
+                                n_occluded=len(occ_now), n_alive=len(tracks),
+                                kind=kind, skipped=bool(info.get("skipped", False))))
 
         if verbose and f % 50 == 0:
-            print(f"frame {f}: {len(dets)} dets, {len(active)} tracks ({time.time()-t0:.0f}s)", flush=True)
+            print(f"frame {f}: {len(dets)} dets, {n_visible} tracks [{kind}] ({time.time()-t0:.0f}s)", flush=True)
 
-        # ---- render
+        # ---- render: draw an egg only while it is actually detected.
+        # Occluded/lost tracks are never painted at a predicted position
+        # (no stale boxes / ghost IDs); they are reported as HUD text only.
         if writer is not None:
             vis = frame_bgr.copy()
             sx, sy = W / TRACK_WORK_W, H / TRACK_WORK_H
-            for t in lost_vis:
-                col = COLORS[(t.id - 1) % len(COLORS)]
-                cx, cy = int(t.x * sx), int(t.y * sy)
-                cv2.drawMarker(vis, (cx, cy), col, cv2.MARKER_TRIANGLE_UP, 26, 2)
-                cv2.putText(vis, f"egg {t.id} (occluded)", (cx - 60, cy - 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, col, 2, cv2.LINE_AA)
-            for t in active:
-                col = COLORS[(t.id - 1) % len(COLORS)]
-                if t.last_frame == f and t.mask is not None:
-                    m = cv2.resize(t.mask.astype(np.uint8), (W, H), interpolation=cv2.INTER_NEAREST).astype(bool)
-                    vis[m] = (0.55 * vis[m] + 0.45 * np.array(col)).astype(np.uint8)
-                    cnts, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-                    cv2.drawContours(vis, cnts, -1, col, 2)
-                # trail
-                pts = [(int(x * sx), int(y * sy)) for (_, x, y) in t.trail[-30:]]
-                for a, b in zip(pts[:-1], pts[1:]):
-                    cv2.line(vis, a, b, col, 2)
-                cx, cy = int(t.x * sx), int(t.y * sy)
-                cv2.circle(vis, (cx, cy), 4, col, -1)
-                lab = f"egg {t.id}" + ("" if t.last_frame == f else " (coast)")
-                cv2.putText(vis, lab, (cx - 30, cy - 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4, cv2.LINE_AA)
-                cv2.putText(vis, lab, (cx - 30, cy - 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, col, 2, cv2.LINE_AA)
-            cv2.putText(vis, f"frame {f}  t={f/fps:.1f}s  tracks={len(active)}", (14, 30),
+            if in_scene:
+                # trails first (under the masks): break the polyline at gaps so
+                # a hand-carry or occlusion does not draw a false line
+                for t in now_det:
+                    col = COLORS[(t.id - 1) % len(COLORS)]
+                    # draw only the contiguous trail suffix ending at the
+                    # current detection: the trail is a list of hits, so a
+                    # hand-carry/occlusion gap leaves old stamps behind that
+                    # must not be drawn as a floating fragment
+                    tr = t.trail[-40:]
+                    if tr:
+                        cut = len(tr) - 1
+                        while cut > 0 and tr[cut][0] - tr[cut - 1][0] <= 6:
+                            cut -= 1
+                        tr = tr[cut:]
+                    for (fa, xa, ya), (fb_, xb, yb) in zip(tr[:-1], tr[1:]):
+                        cv2.line(vis, (int(xa * sx), int(ya * sy)), (int(xb * sx), int(yb * sy)), col, 2)
+                for t in now_det:
+                    col = COLORS[(t.id - 1) % len(COLORS)]
+                    if t.mask is not None:
+                        m = cv2.resize(t.mask.astype(np.uint8), (W, H), interpolation=cv2.INTER_NEAREST).astype(bool)
+                        vis[m] = (0.55 * vis[m] + 0.45 * np.array(col)).astype(np.uint8)
+                        cnts, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+                        cv2.drawContours(vis, cnts, -1, col, 2)
+                    cx, cy = int(t.x * sx), int(t.y * sy)
+                    cv2.circle(vis, (cx, cy), 4, col, -1)
+                    lab = f"egg {t.id}"
+                    cv2.putText(vis, lab, (cx - 30, cy - 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4, cv2.LINE_AA)
+                    cv2.putText(vis, lab, (cx - 30, cy - 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, col, 2, cv2.LINE_AA)
+                # HUD: occlusion status for alive-but-hidden tracks
+                y0 = 62
+                for t in occ_now:
+                    col = COLORS[(t.id - 1) % len(COLORS)]
+                    txt = f"egg {t.id} occluded ({t.misses / fps:.1f}s)"
+                    cv2.putText(vis, txt, (14, y0), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 3, cv2.LINE_AA)
+                    cv2.putText(vis, txt, (14, y0), cv2.FONT_HERSHEY_SIMPLEX, 0.55, col, 1, cv2.LINE_AA)
+                    y0 += 24
+            cv2.putText(vis, f"frame {f}  t={f/fps:.1f}s  eggs={n_visible}", (14, 30),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2, cv2.LINE_AA)
             writer.write(vis)
         f += 1
@@ -389,9 +449,11 @@ def track_video(video_path, out_dir, max_frames=None, save_video=True, verbose=T
         tracks=[dict(id=t.id, first_frame=t.first_frame, last_frame=t.last_frame,
                      first_sec=round(t.first_frame / fps, 2), last_sec=round(t.last_frame / fps, 2),
                      hits=t.hits, confirmed=t.confirmed, path_len=len(t.trail),
-                     mean_area=round(float(np.mean([r["area"] for r in rows if r["track_id"] == t.id])) if any(r["track_id"] == t.id for r in rows) else 0))
+                     mean_area=round(float(np.mean([r["area"] for r in rows if r["track_id"] == t.id and r["status"] == "detected"]))
+                                     if any(r["track_id"] == t.id and r["status"] == "detected" for r in rows) else 0))
                 for t in sorted(finished + tracks, key=lambda t: t.id)],
         frame_stats=frame_stats,
+        frame_kinds=kind_counts,
     )
     save_json(summary, os.path.join(out_dir, "track_summary.json"))
     if verbose:

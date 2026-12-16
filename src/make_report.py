@@ -42,6 +42,10 @@ def main():
     ana = json.load(open(os.path.join(OUT, "evaluation", "analysis_summary.json")))
 
     t1s = json.load(open(os.path.join(OUT, "sam_masks", "summary.json")))
+    qc_path = os.path.join(OUT, "sam_masks", "qc_report.json")
+    qc = json.load(open(qc_path)) if os.path.exists(qc_path) else None
+    fk = trk.get("frame_kinds", {})
+    n_occ_frames = int(fk.get("occluded", 0))
     t1_qa = (f"{t1s['n']}/110 images processed; per-image instances histogram: "
              f"{t1s['instances_hist']}; mean egg area {100*t1s['mean_area_frac']:.1f}% of the frame. "
              f"{t1s['n_empty']} images returned no instance even after the relaxed retry "
@@ -100,6 +104,27 @@ def main():
                 for i, r in enumerate(ana[s]["worst10"])]
     worst_header = ["#", "image", "IoU", "P", "R", "GT area", "error type"]
 
+    # ---------- Task 1 QC block
+    if qc:
+        fc = qc.get("flag_counts", {})
+        qc_rows = [[k, v] for k, v in sorted(fc.items(), key=lambda kv: -kv[1])]
+        qc_html = (
+            "<h3>1.1 Mask quality control (src/task1_qc.py)</h3>"
+            f"<p>All 110 source images have a mask and a meta file; every mask has the same 640×640 dimensions as its image "
+            f"and strictly binary values ({{0,255}}). <b>{qc['n_clean']}/110 masks are clean by the automated checks; "
+            f"{qc['n_problem']} carry at least one defect flag</b> (recorded in <code>outputs/sam_masks/qc_report.json</code>, "
+            f"never silently dropped — the evaluation in §3 uses the masks exactly as they are):</p>"
+            + table(qc_rows, ["QC flag", "masks flagged"])
+            + "<p class='sub'>empty = no mask (white-on-white/occluded cases where SAM produced nothing usable); "
+            "speckle = stray fragments &lt;0.3% of the frame; leak_like = mask &gt;25% of frame (possible background leak, e.g. #131); "
+            "border_leak = mask touches the frame edge (e.g. #42); merged_suspect = single blob ≥28% of frame and elongated "
+            "(possible two eggs glued — #35, a close-up). </p>"
+        )
+        qc_html += fig(os.path.join(FIG, "task1_qc_sheet.jpg"),
+                       "Task 1 QC contact sheet — all 110 SAM masks. Left bar: green = clean, orange = flagged defect, red = empty mask.")
+    else:
+        qc_html = ""
+
     # ---------- tracks table
     tr_rows = [[t["id"], t["first_sec"], t["last_sec"], t["hits"], f"{t['mean_area']:.0f}"] for t in trk["tracks"]]
 
@@ -108,8 +133,9 @@ def main():
     if dl:
         drive_link = f'<a href="{dl}">{dl}</a>'
     else:
-        drive_link = ('<i>link pending</i> — upload <code>outputs/video_tracking/tracked_output.mp4</code> to Google Drive '
-                      'and run <code>python src/set_drive_link.py "&lt;share-url&gt;"</code> to patch this report')
+        drive_link = ('<b>not yet uploaded</b> — remaining manual step: upload <code>outputs/video_tracking/tracked_output.mp4</code> '
+                      'to Google Drive (Anyone-with-the-link) and run <code>python src/set_drive_link.py "&lt;share-url&gt;"</code>, '
+                      'which patches this page and rebuilds the PDF. No URL is shown here because none has been created yet.')
 
     html = f"""<!doctype html><html><head><meta charset="utf-8">
 <style>
@@ -141,6 +167,7 @@ def main():
 <p><b>Method.</b> Per image: (1) encode once; (2) prompt with a dense <b>16×16 = 256-point grid</b>, decoded in chunks of 4 prompts × 3 masks = 768 candidates at the decoder's native 256×256 resolution (cheap; no full-res upsample during screening); (3) screen each candidate with a hand-designed <b>egg prior</b> — hard gates on solidity ≥0.86, ellipse-fill ≥0.78, aspect 1.02–2.6, border-contact ≤0.12 (background surfaces hug borders), mean saturation ≤40 (eggs are near-white; hands/lids/leaves are saturated), area 2–40%; then a weighted score over geometry (solidity, ellipse fit, aspect), appearance (brightness L, saturation S, intensity homogeneity, brightness contrast vs surrounding ring — signed: eggs are <i>brighter</i> than their surround, shadows are darker) and SAM's own IoU prediction (weight 0.6–1.0); (4) de-duplicate candidates by mask IoU 0.85 + containment pruning; (5) re-decode the top-12 finalists at full 640×640 from their seed point, then prune instances: (a) shadow-like drop (keep L ≥ 0.55·Lmax — a real shadow is ~0.3·Lmax; the first version's 0.72 wrongly dropped shaded but real eggs, e.g. #103), (b) large low-confidence false-positive drop (a secondary instance weaker than 0.85·best and ≥1.8× its area is a background patch, e.g. the white plate in #40), (c) relative-area pruning (≥15% of the largest instance), plus a relaxed retry pass for occluded eggs; (6) union → binary mask. Typical cost: <b>~20–35 s/image</b> on 2 CPU cores.</p>
 {fig(os.path.join(FIG, 'task1_sam_examples.jpg'), 'Task 1 pseudo-GT examples (input | SAM mask + contour). Left-to-right, top-to-bottom: ' + ', '.join('#' + i.replace('not_damaged_', '') for i in t1s.get('figure_ids', [])) + '.')}
 <p><b>QA / known imperfections.</b> {t1_qa}</p>
+{qc_html}
 
 <h2>2 · Task 2 — Classical image-processing segmentation</h2>
 <h3>2.1 Leakage-aware dev/eval split (4:1)</h3>
@@ -179,7 +206,10 @@ def main():
 <li><b>What did not work:</b> marker-controlled watershed (internal shading ridges stop the flood), morphological top-hat (fails when the egg is not brighter than its surround), local-std "smoothness" growing (leaks to other smooth surfaces).</li>
 </ul>
 
-<h2>3 · Task 3 — Evaluation &amp; analysis (predictions vs SAM GT)</h2>
+<h2>3 · Task 3 — Evaluation &amp; analysis (predictions vs SAM pseudo-GT)</h2>
+<div class="warn"><b>Pseudo-ground-truth caveat.</b> The dataset has <b>no human-verified segmentation masks</b>. All "GT" in this section is the
+Task-1 SAM output — a heuristic pseudo-label. IoU/Dice numbers therefore measure <b>agreement with the SAM pseudo-masks</b>, not true
+segmentation accuracy. A perfect score here would not prove the masks correct; SAM's own failures (see §1.1) are counted against the classical pipeline too.</div>
 <p>Metrics: pixel IoU (Jaccard), Dice, precision/recall/specificity, tolerant boundary-F1 (±2 px), mean symmetric surface distance (ASD), instance-level recall/precision (≥50% coverage of a GT component). CI = bootstrap 95%. Error labels: missed_egg / under- / over-segmentation / extra FP / boundary error / ok.</p>
 {table(met_rows, met_header)}
 {fig(os.path.join(FIG, 'task3_metric_distributions.png'), 'IoU distribution, precision–recall scatter and IoU vs egg size (dev blue, eval red).')}
@@ -206,24 +236,35 @@ def main():
 
 <h2>4 · Task 4 — Video tracking (raw vs boiled egg spinning)</h2>
 <p><b>Video:</b> 60 s, 1280×720, 24 fps (1 440 frames); 0–9 s and 42–60 s are green title cards; 9.2–41.7 s shows two eggs on a dark table, one boiled (spun fast, moved during the clip) and one raw, with hands entering to spin and carry them.</p>
-<p><b>Detector</b> (same family as Task 2, re-tuned for video): whiteness map with fixed thresholds 0.74/0.84 (eggs L≈240, S≈0), morphology, connected components, egg-prior gates (relaxed to catch the egg held in a hand, area ≥ 0.12%), relative-area pruning to suppress text overlays, a <b>title-card gate</b> (frames with &lt;0.8% near-white pixels are skipped), and a <b>touching-egg splitter</b> (distance-transform peaks + watershed when a blob's aspect &gt; 1.75).</p>
-<p><b>Tracker:</b> constant-velocity prediction with decay, Hungarian assignment on centre distance + area consistency; tracks coast for up to 0.5 s "active"; <b>lost tracks stay alive for 5 s</b> and can re-acquire a detection anywhere within 600 px (eggs are picked up and moved during the clip) with a distance-scaled cost; new tracks need 3 hits to be confirmed.</p>
+<p><b>Detector</b> (same family as Task 2, re-tuned for video): whiteness map with fixed thresholds 0.74/0.84 (eggs L≈240, S≈0), morphology, connected components, egg-prior gates (relaxed to catch the egg held in a hand, area ≥ 0.12%), relative-area pruning to suppress text overlays, a <b>frame classifier</b> (frames with &lt;0.8% near-white pixels are gated: a mostly olive-green frame is a <i>title card</i>, anything else is an in-scene <i>occlusion/fade</i>), and a <b>touching-egg splitter</b> (distance-transform peaks + watershed when a blob's aspect &gt; 1.75).</p>
+<p><b>Tracker:</b> constant-velocity prediction with decay, Hungarian assignment on centre distance + area consistency; tracks coast for up to 0.5 s; <b>lost tracks stay alive for 5 s</b> and can re-acquire a detection anywhere within 600 px (eggs are picked up and moved during the clip); new tracks need 3 hits to be confirmed. <b>Re-acquisition fix (this revision):</b> the lost-track cost is now <i>position-first</i> — the area term is reduced to a small tie-breaker (weight 8 vs 40 for active tracks) because a hand grip turns an egg edge-on and its projected area drops ~4× (4 052 → 1 046 px at the f748 re-acquisition). With the old 40-weight, that area change outweighed the 41 px position margin and <b>swapped the two IDs</b> across the 30.3–31.1 s double occlusion (swapped cost 399.4 vs correct 426.6); with the fix the nearest-continuity pairing wins (correct 355.9 vs swapped 383.4) and matches the raw frames and the video's own caption. <b>Lifecycle (fixed in this revision):</b> a missed frame <i>always</i> increments the miss counter (previously skipped frames froze it, so expired tracks were drawn as ghosts on the closing title cards); 8 consecutive title-card frames retire every track (scene boundary, IDs never cross scenes); an in-scene occlusion (hand over the egg) only ages tracks so the ID re-acquires when the egg reappears. Only currently-detected eggs are drawn — occluded/lost tracks are HUD text ("egg 1 occluded 1.9s"), never stale boxes at predicted positions; trails break at gaps.</p>
 {table(tr_rows, ["track", "first (s)", "last (s)", "detections", "mean area px²"])}
-{fig(os.path.join(FIG, 'task4_tracking_frames.jpg'), 'Annotated tracking frames at t = 10.4, 17.5, 23.3, 28.8, 31.3, 34.6, 37.5, 41.7 s. Each egg keeps its colour/ID through hand-carry and occlusion.')}
-<p><b>Result:</b> exactly <b>2 tracks</b> across the whole egg scene (9.2 → 41.7 s): track 1 (raw egg, 660 detections) is spun on the left and moved right then back; track 2 (boiled egg, 705 detections) is picked up at ~30 s and re-placed on the right. Identity is preserved through both hand-carry events. Limitations: during full occlusion (hand over the egg) the annotation shows an "occluded" marker at the predicted position; blur-heavy moments (fast spin) yield smaller masks; the first frames after the title card have no track until 3 hits confirm.</p>
+{fig(os.path.join(FIG, 'task4_tracking_frames.jpg'), 'Annotated tracking frames at t = 10.4, 17.5, 23.3, 28.8, 31.3, 34.6, 37.5, 41.7 s. Colour/ID is carried by position continuity through the hand-carry and occlusion gaps.')}
+<p><b>Result:</b> exactly <b>2 tracks</b> across the whole egg scene (9.2 → 41.7 s). <b>Track 1</b> ({trk['tracks'][0]['hits']} detections) is the left egg (raw): static at (135, 414), picked up at ~20 s and set down on the right at (850, 478) by 24 s, carried back to the left at 27–29 s (lands at (198, 378) by 30 s), and after the 30.3–31.1 s double-hand occlusion re-acquired on the left at (122, 397) — it stays there (143, 386) to 41.7 s. <b>Track 2</b> ({trk['tracks'][1]['hits']} detections) is the middle egg the video's own caption marks <i>Hard-Boiled</i> at 17.5 s: static at (314, 437) until 30.3 s, then lifted edge-on, tossed right and re-acquired at (437, 352) at 31.2 s, landing at (784, 507) by 34 s and staying right (822, 529) to the end. IDs therefore follow <b>position continuation</b>: the pairing after the double occlusion is the nearest-continuity one (track 2 → (437, 352) is 68.6 work-px, track 1 → (122, 397) is 40.7 work-px; the swapped pairing would cost 227 px vs 109 px) and it agrees with the raw frames, where the left egg is pressed flat to the left while the middle egg is held upright in the palm. The two eggs are visually identical, so the ID is a continuity claim, not an appearance-recognition claim — across a full occlusion a swap can never be ruled out by appearance alone. Frame classes over the 1 440 frames: {fk.get('egg_scene', 0)} egg-scene, {fk.get('occluded', 0)} in-scene occlusion/fade, {fk.get('title_card', 0)} title-card; <b>zero track annotations are drawn on any title-card frame</b>, and all tracks are retired 0.3 s into the closing card (frame 1012). Limitations: during a hand occlusion the egg is hidden for 1–3 s — the tracker keeps the ID as "occluded" HUD text but cannot draw a mask; fast-spin blur gives smaller masks; the first frame after the opening card has no track until 3 hits confirm (0.1 s).</p>
 <p><b>Outputs:</b> <code>outputs/video_tracking/tracked_output.mp4</code> (annotated), <code>tracks.csv</code> (per-frame track table), <code>track_summary.json</code>.</p>
 
-<h2>5 · Reproducibility &amp; repo</h2>
+<h2>5 · Conclusion — what worked and what did not</h2>
+<div class="two"><div>
+<p><b>Worked.</b> (1) A hand-designed egg prior on top of SAM's grid prompts gave usable pseudo-masks for 98/110 images (12 empty, 58 clean by QC checks). (2) The leakage-aware grouped split removes same-scene duplicates completely (51% → 0% near-duplicate leak). (3) The edge-ellipse family is the key classical insight: whiteness thresholding alone reaches 0.147 dev IoU, adding ellipse fits on weak outlines jumps to 0.441; final dev IoU 0.495 (0.514 on the 77 non-empty-GT images), eval 0.327. (4) The single-gate fallback recovered 2 more dev images at no cost. (5) Video tracking held exactly 2 identities for 32.5 s across hand-carry and two hand occlusions, with a clean title-card lifecycle (0 annotations on 650 card frames); the re-acquisition fix (position-first cost) removed an ID swap at the 30.3–31.1 s double occlusion.</p>
+</div><div>
+<p><b>Did not work / limits.</b> (1) White-on-white scenes (egg on white tray/paper/steel) remain the dominant failure — 20 dev and 9 eval images get no mask; the outline gradient is too weak for the ellipse family. (2) Global/Otsu thresholding, watershed, convex-hull completion, top-hat and smooth-region growing were all tried and logged as discarded. (3) SAM pseudo-GT itself is noisy: 6 leak_like masks, 4 border leaks, 39 speckle masks, 12 empties — so absolute metric values are capped and must be read as agreement with pseudo-labels, not accuracy. (4) Eval is harder than dev by design (unseen scenes), so the 0.33 eval IoU is the honest generalisation estimate. (5) Tracking loses the egg during hand occlusion (no mask, HUD-only) and on fast-spin blur.</p>
+</div></div>
+
+<h2>6 · Reproducibility &amp; repo</h2>
 <pre>git clone &lt;repo&gt; &amp;&amp; cd egg-segmentation
 pip install -r requirements.txt
 python src/prepare_data.py --download --download-weights   # dataset + SAM ViT-B (≈375 MB)
 yt-dlp -f "bv*[height&lt;=720]+ba/b" -o data/video/egg_tracking.mp4 "https://www.youtube.com/watch?v=Y4JyV94y2_A"
 python src/prepare_data.py            # leakage-aware split
 python src/task1_sam.py               # SAM pseudo-GT (≈20-35 s/img CPU)
+python src/task1_recover.py --review   # second-chance pass for zero-instance images
+python src/task1_qc.py                 # QC report + contact sheet
 python src/task2_classical.py --set both --tag final
 python src/task3_evaluate.py --pred_tag final --sets dev eval
 python src/task3_analysis.py          # figures
-python src/task4_track.py --video data/video/egg_tracking.mp4</pre>
+python src/task4_track.py --video data/video/egg_tracking.mp4
+python src/make_task1_fig.py && python src/make_report_figs.py
+python src/make_report.py && python src/build_report.py   # -> report/report.pdf</pre>
 <p class="sub">All numbers in this report were produced by the scripts above on the outputs committed to the repo (masks, CSV/JSON logs). The full 110-image SAM pseudo-GT and the 60-s tracking video are in the repo/outputs.</p>
 </body></html>"""
     outp = os.path.join(ROOT, "report", "report.html")

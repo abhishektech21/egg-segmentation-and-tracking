@@ -19,7 +19,14 @@ def main():
         pg.goto("file://" + os.path.abspath(args.html))
         pg.wait_for_timeout(800)
         pg.pdf(path=args.pdf, format="A4", print_background=True,
-               margin=dict(top="14mm", bottom="14mm", left="13mm", right="13mm"))
+               margin=dict(top="14mm", bottom="16mm", left="13mm", right="13mm"),
+               display_header_footer=True,
+               header_template="<div></div>",
+               footer_template=(
+                   '<div style="width:100%;font-size:8px;color:#666;text-align:center;'
+                   'font-family:Arial,sans-serif;">'
+                   'Egg Segmentation &amp; Tracking — CV Intern Task &nbsp;·&nbsp; page '
+                   '<span class="pageNumber"></span> / <span class="totalPages"></span></div>'))
         b.close()
     print("wrote", args.pdf)
 
